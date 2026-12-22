@@ -40,6 +40,15 @@ class MediaQueue:
         self.current_track: Track = Track()
         """Property to hold the current track object"""
 
+        self.shuffle_enabled: bool = False
+        """Flag to indicate whether the queue plays in randomised order"""
+
+        self.loop_queue: bool = False
+        """Flag to indicate whether the queue repeats when it is exhausted"""
+
+        self.loop_track: bool = False
+        """Flag to indicate whether the current track repeats when it finishes"""
+
     def get_current_track(self) -> Track:
         """Method to return current_track attribute
 
@@ -101,29 +110,25 @@ class MediaQueue:
     def add_track(self, track: Track) -> None:
         """Add tracks to the queue
 
+        When randomised play order is enabled the track is inserted at a random
+        position in the queue so that the play order stays randomised as more
+        tracks are added.
+
         :param Track track: A Track object containing details of the track to be played
         :return: None
         """
 
         self.logger.debug('In add_track()')
 
-        if not self.queue:
-            # This is the first track in the queue
-            self.queue.append(track)
+        if self.shuffle_enabled and self.queue:
+            # Insert the track at a random position in the queue
+            self.queue.insert(random.randrange(len(self.queue) + 1), track)
         else:
-            # There are already tracks in the queue, ensure previous_id is set
-
-            # Get the last track from the deque
-            prev_track = self.queue.pop()
-
-            # Set the previous_id attribute
-            track.previous_id = prev_track.id
-
-            # Return the previous track to the deque
-            self.queue.append(prev_track)
-
-            # Add the new track to the deque
+            # Add the new track to the end of the queue
             self.queue.append(track)
+
+        # Ensure the previous_id attribute is set on every track
+        self._sync_previous_ids()
 
         self.logger.debug(f'In add_track() - there are {len(self.queue)} tracks in the queue')
 
@@ -137,37 +142,102 @@ class MediaQueue:
 
         self.logger.debug('In shuffle()')
 
-        # Copy the original queue
-        orig = self.queue
-        new_queue = deque()
+        # Randomise the order of the tracks in the queue
+        tracks = list(self.queue)
+        random.shuffle(tracks)
+        self.queue = deque(tracks)
 
-        # Randomise the queue
-        random.shuffle(orig)
+        # Reset the previous track IDs
+        self._sync_previous_ids()
 
-        track_id = None
+    def set_shuffle_enabled(self, enabled: bool) -> None:
+        """Enable or disable randomised play order
 
-        for t in orig:
-            if not new_queue:
-                # This is the first track, get the ID and add it
-                track_id = t.id
-                new_queue.append(t)
-            else:
-                # Set the tracks previous_id
-                t.previous_id = track_id
+        Enabling randomised play order immediately shuffles the tracks that are
+        still waiting to be played.
 
-                # Get the track ID to use as the next previous_id
-                track_id = t.id
+        :param enabled: True to play the queue in randomised order, False to play it in order
+        :type enabled: bool
+        :return: None
+        """
 
-                # Add the track to the queue
-                new_queue.append(t)
+        self.logger.debug(f'In set_shuffle_enabled() - enabled: {enabled}')
 
-        # Replace the original queue with the new shuffled one
-        self.queue = new_queue
+        self.shuffle_enabled = enabled
+
+        if enabled:
+            self.shuffle()
+
+    def get_shuffle_enabled(self) -> bool:
+        """Method to return the shuffle_enabled attribute
+
+        Added to allow access to the shuffle_enabled attribute while using BaseManager
+        for multi threading, as BaseManager does not allow access to class
+        attributes / properties
+
+        :return: True if the queue plays in randomised order
+        :rtype: bool
+        """
+
+        return self.shuffle_enabled
+
+    def set_loop_queue(self, enabled: bool) -> None:
+        """Enable or disable looping of the queue
+
+        :param enabled: True to repeat the queue when it is exhausted, False to stop at the end
+        :type enabled: bool
+        :return: None
+        """
+
+        self.logger.debug(f'In set_loop_queue() - enabled: {enabled}')
+
+        self.loop_queue = enabled
+
+    def get_loop_queue(self) -> bool:
+        """Method to return the loop_queue attribute
+
+        Added to allow access to the loop_queue attribute while using BaseManager
+        for multi threading, as BaseManager does not allow access to class
+        attributes / properties
+
+        :return: True if the queue repeats when it is exhausted
+        :rtype: bool
+        """
+
+        return self.loop_queue
+
+    def set_loop_track(self, enabled: bool) -> None:
+        """Enable or disable looping of the current track
+
+        :param enabled: True to repeat the current track, False to continue with the queue
+        :type enabled: bool
+        :return: None
+        """
+
+        self.logger.debug(f'In set_loop_track() - enabled: {enabled}')
+
+        self.loop_track = enabled
+
+    def get_loop_track(self) -> bool:
+        """Method to return the loop_track attribute
+
+        Added to allow access to the loop_track attribute while using BaseManager
+        for multi threading, as BaseManager does not allow access to class
+        attributes / properties
+
+        :return: True if the current track repeats when it finishes
+        :rtype: bool
+        """
+
+        return self.loop_track
 
     def get_next_track(self) -> Track:
         """Get the next track
 
-        Get the next track from self.queue and add it to the history deque
+        Get the next track from self.queue and add it to the history deque.
+        When looping of the queue is enabled and the queue has been played to
+        the end, the queue is filled again with the tracks that have already
+        been played.
 
         :return: The next track object
         :rtype: Track
@@ -181,6 +251,12 @@ class MediaQueue:
         else:
             # This is not the first track
             self.history.append(self.current_track)
+
+            if not self.queue and self.loop_queue:
+                # The queue has been played to the end, play it all again
+                self.queue.extend(self.history)
+                self.history.clear()
+
             self.current_track = self.queue.popleft()
 
         # Set the buffer to match the queue
@@ -216,7 +292,9 @@ class MediaQueue:
 
         Get the next track from the buffer without updating the current track
         attribute.  This allows Amazon to send the PlaybackNearlyFinished
-        request early to queue the next track while maintaining the playlist
+        request early to queue the next track while maintaining the playlist.
+        When looping of the queue is enabled and the queue has been played to
+        the end, the track that started the queue is returned again.
 
         :return: The next track to be played
         :rtype: Track
@@ -224,7 +302,34 @@ class MediaQueue:
 
         self.logger.debug('In enqueue_next_track()')
 
-        return self.buffer.popleft()
+        if not self.buffer and self.loop_queue:
+            # The queue has been played to the end, the next pass through the
+            # queue starts with the track that was played first
+            next_track = deepcopy(self.history[0] if self.history else self.current_track)
+        else:
+            next_track = self.buffer.popleft()
+
+        # The track will be queued to play after the track that is playing now
+        next_track.previous_id = self.current_track.id
+
+        return next_track
+
+    def _sync_previous_ids(self) -> None:
+        """Set the previous_id attribute of every track in the queue
+
+        The previous_id of each track is set to the ID of the track that plays
+        before it.  This is the expected previous token required by the
+        ENQUEUE PlayBehaviour.  The first track in the queue follows the track
+        that is currently playing.
+
+        :return: None
+        """
+
+        previous_id = self.current_track.id if self.current_track.id else ''
+
+        for track in self.queue:
+            track.previous_id = previous_id
+            previous_id = track.id
 
     def clear(self) -> None:
         """Clear queue, history and buffer deques
