@@ -425,6 +425,16 @@ class NaviSonicPlayAlbumByArtist(AbstractRequestHandler):
                 return handler_input.response_builder.response
 
             else:
+                # Play a single album, prefer an exact name match and fall back
+                # to the best search result when there is no exact match
+                exact_matches = [item for item in result if item.get('name').lower() == album.value.lower()]
+
+                if exact_matches:
+                    result = exact_matches[:1]
+                else:
+                    logger.debug(f'No exact match for the album {album.value}, using the best search result')
+                    result = result[:1]
+
                 song_id_list = connection.build_song_list_from_albums(result, -1)
                 play_queue.clear()
 
