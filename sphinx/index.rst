@@ -100,6 +100,18 @@ Supported Intents
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
 | :class:`~app.NaviSonicRandomiseQueue`     | Shuffle / randomise the current play queue | Shuffle the queue                   |
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
+| :class:`~app.NaviSonicShuffleOn`          | Play the queue in randomised order         | Turn on shuffle                     |
++-------------------------------------------+--------------------------------------------+-------------------------------------+
+| :class:`~app.NaviSonicShuffleOff`         | Play the queue in order again              | Turn off shuffle                    |
++-------------------------------------------+--------------------------------------------+-------------------------------------+
+| :class:`~app.NaviSonicLoopQueueOn`        | Repeat the queue at the end                | Turn on repeat                      |
++-------------------------------------------+--------------------------------------------+-------------------------------------+
+| :class:`~app.NaviSonicLoopQueueOff`       | Stop repeating the queue at the end        | Turn off repeat                     |
++-------------------------------------------+--------------------------------------------+-------------------------------------+
+| :class:`~app.NaviSonicLoopTrackOn`        | Repeat the current track                   | Repeat this track                   |
++-------------------------------------------+--------------------------------------------+-------------------------------------+
+| :class:`~app.NaviSonicLoopTrackOff`       | Stop repeating the current track           | Stop repeating this track           |
++-------------------------------------------+--------------------------------------------+-------------------------------------+
 | :class:`~app.NaviSonicSongDetails`        | Give details on the playing track          | What is playing                     |
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
 | :class:`~app.NaviSonicStarSong`           | Star / favourite a song                    | Star this song                      |
@@ -113,6 +125,13 @@ The following control intents are also supported:
 - :class:`Previous / Back <app.PreviousPlaybackHandler>`
 - :class:`Pause <app.PausePlaybackHandler>`
 - :class:`Resume <app.ResumePlaybackHandler>`
+- :class:`Loop off <app.LoopOffPlaybackHandler>`
+
+The playing mode handlers also accept the playback related built-in intents
+(``AMAZON.ShuffleOnIntent``, ``AMAZON.ShuffleOffIntent``, ``AMAZON.LoopOnIntent``,
+``AMAZON.LoopOffIntent`` and ``AMAZON.RepeatIntent``).  Alexa sends these to the
+skill without the invocation name while audio is playing, for example *Alexa,
+shuffle on*.  ``AMAZON.LoopOffIntent`` turns off every kind of looping.
 
 Due to the way that Alexa skills operate there are some limitations.  Full music Alexa skills require a catalog of content to be provided and this defeats
 the purpose of being able to search and stream from your own server directly.  Because of this a custom skill type is used along with the AudioPlayer interface,
