@@ -9,104 +9,145 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AskNavidrome VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-18 21:35+0100\n"
+"POT-Creation-Date: 2026-12-22 14:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.12.1\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: skill/app.py:227
+#: skill/app.py:230
 msgid "Ready!"
 msgstr ""
 
-#: skill/app.py:251
+#: skill/app.py:254
 msgid "This device is not supported"
 msgstr ""
 
-#: skill/app.py:284
+#: skill/app.py:287
 msgid ""
 "AskNavidrome lets you interact with media servers that offer a Subsonic "
 "compatible A.P.I."
 msgstr ""
 
-#: skill/app.py:316 skill/app.py:376 skill/app.py:466
+#: skill/app.py:319 skill/app.py:379 skill/app.py:479
+#, python-brace-format
 msgid "I couldn't find the artist {artist} in the collection."
 msgstr ""
 
-#: skill/app.py:333
+#: skill/app.py:336
+#, python-brace-format
 msgid "Playing music by: {artist}"
 msgstr ""
 
-#: skill/app.py:389
+#: skill/app.py:392
+#, python-brace-format
 msgid "I couldn't find an album called {album} by {artist} in the collection."
 msgstr ""
 
-#: skill/app.py:403
+#: skill/app.py:406
+#, python-brace-format
 msgid "Playing {album} by: {artist}"
 msgstr ""
 
-#: skill/app.py:419
+#: skill/app.py:422
+#, python-brace-format
 msgid "I couldn't find the album {album} in the collection."
 msgstr ""
 
-#: skill/app.py:433
+#: skill/app.py:446
+#, python-brace-format
 msgid "Playing {album}"
 msgstr ""
 
-#: skill/app.py:481
+#: skill/app.py:494
+#, python-brace-format
 msgid "I couldn't find a song called {song} by {artist} in the collection."
 msgstr ""
 
-#: skill/app.py:489
+#: skill/app.py:502
+#, python-brace-format
 msgid "Playing {song} by {artist}"
 msgstr ""
 
-#: skill/app.py:525
+#: skill/app.py:538
+#, python-brace-format
 msgid "I couldn't find the playlist {playlist} in the collection."
 msgstr ""
 
-#: skill/app.py:539
+#: skill/app.py:552
+#, python-brace-format
 msgid "Playing playlist {playlist}"
 msgstr ""
 
-#: skill/app.py:574
+#: skill/app.py:587
+#, python-brace-format
 msgid "I couldn't find any {genre} songs in the collection."
 msgstr ""
 
-#: skill/app.py:588
+#: skill/app.py:601
+#, python-brace-format
 msgid "Playing {genre} music"
 msgstr ""
 
-#: skill/app.py:620
+#: skill/app.py:633
 msgid "I couldn't find any songs in the collection."
 msgstr ""
 
-#: skill/app.py:634
+#: skill/app.py:647
 msgid "Playing random music"
 msgstr ""
 
-#: skill/app.py:666
+#: skill/app.py:679
 msgid "You don't have any favourite songs in the collection."
 msgstr ""
 
-#: skill/app.py:680
+#: skill/app.py:693
 msgid "Playing your favourite tracks."
 msgstr ""
 
-#: skill/app.py:722
+#: skill/app.py:736
+msgid "Shuffle is on"
+msgstr ""
+
+#: skill/app.py:757
+msgid "Shuffle is off"
+msgstr ""
+
+#: skill/app.py:778
+msgid "The queue will repeat"
+msgstr ""
+
+#: skill/app.py:798
+msgid "The queue will not repeat"
+msgstr ""
+
+#: skill/app.py:819
+msgid "This track will repeat"
+msgstr ""
+
+#: skill/app.py:839
+msgid "This track will not repeat"
+msgstr ""
+
+#: skill/app.py:861
+msgid "Looping is off"
+msgstr ""
+
+#: skill/app.py:881
+#, python-brace-format
 msgid "This is {title} by {artist}, from the album {album}"
 msgstr ""
 
-#: skill/app.py:991 skill/app.py:1017
+#: skill/app.py:1167 skill/app.py:1193
 msgid "Sorry, I didn't get that. Can you please say it again!!"
 msgstr ""
 
 #. TRANSLATOR: Conjunction word that replaces the SSML reserved characters '&',
 #. '/' and '\' in media names.
-#: skill/app.py:1153
+#: skill/app.py:1401
 msgid "and"
 msgstr ""
 

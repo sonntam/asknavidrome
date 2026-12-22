@@ -718,6 +718,152 @@ class NaviSonicRandomiseQueue(AbstractRequestHandler):
         return handler_input.response_builder.response
 
 
+class NaviSonicShuffleOn(AbstractRequestHandler):
+    """Handle NaviSonicShuffleOn Intent
+
+    Play the current queue in randomised order
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return (is_intent_name('NaviSonicShuffleOn')(handler_input) or
+                is_intent_name('AMAZON.ShuffleOnIntent')(handler_input))
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In NaviSonicShuffleOn Handler')
+
+        play_queue.set_shuffle_enabled(True)
+
+        text = build_speech(handler_input, 'Shuffle is on')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
+class NaviSonicShuffleOff(AbstractRequestHandler):
+    """Handle NaviSonicShuffleOff Intent
+
+    Play the current queue in order again
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return (is_intent_name('NaviSonicShuffleOff')(handler_input) or
+                is_intent_name('AMAZON.ShuffleOffIntent')(handler_input))
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In NaviSonicShuffleOff Handler')
+
+        play_queue.set_shuffle_enabled(False)
+
+        text = build_speech(handler_input, 'Shuffle is off')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
+class NaviSonicLoopQueueOn(AbstractRequestHandler):
+    """Handle NaviSonicLoopQueueOn Intent
+
+    Repeat the current queue when it has been played to the end
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return (is_intent_name('NaviSonicLoopQueueOn')(handler_input) or
+                is_intent_name('AMAZON.LoopOnIntent')(handler_input))
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In NaviSonicLoopQueueOn Handler')
+
+        play_queue.set_loop_queue(True)
+
+        text = build_speech(handler_input, 'The queue will repeat')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
+class NaviSonicLoopQueueOff(AbstractRequestHandler):
+    """Handle NaviSonicLoopQueueOff Intent
+
+    Stop repeating the current queue at the end
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return is_intent_name('NaviSonicLoopQueueOff')(handler_input)
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In NaviSonicLoopQueueOff Handler')
+
+        play_queue.set_loop_queue(False)
+
+        text = build_speech(handler_input, 'The queue will not repeat')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
+class NaviSonicLoopTrackOn(AbstractRequestHandler):
+    """Handle NaviSonicLoopTrackOn Intent
+
+    Repeat the current track when it finishes
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return (is_intent_name('NaviSonicLoopTrackOn')(handler_input) or
+                is_intent_name('AMAZON.RepeatIntent')(handler_input))
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In NaviSonicLoopTrackOn Handler')
+
+        play_queue.set_loop_track(True)
+
+        text = build_speech(handler_input, 'This track will repeat')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
+class NaviSonicLoopTrackOff(AbstractRequestHandler):
+    """Handle NaviSonicLoopTrackOff Intent
+
+    Continue with the queue when the current track finishes
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return is_intent_name('NaviSonicLoopTrackOff')(handler_input)
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In NaviSonicLoopTrackOff Handler')
+
+        play_queue.set_loop_track(False)
+
+        text = build_speech(handler_input, 'This track will not repeat')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
+class LoopOffPlaybackHandler(AbstractRequestHandler):
+    """Handle AMAZON.LoopOffIntent
+
+    Alexa sends this intent for 'loop off' style commands without an explicit
+    reference to the queue or the track, so every kind of looping is disabled.
+    """
+
+    def can_handle(self, handler_input: HandlerInput) -> bool:
+        return is_intent_name('AMAZON.LoopOffIntent')(handler_input)
+
+    def handle(self, handler_input: HandlerInput) -> Response:
+        logger.debug('In LoopOffPlaybackHandler')
+
+        play_queue.set_loop_queue(False)
+        play_queue.set_loop_track(False)
+
+        text = build_speech(handler_input, 'Looping is off')
+        handler_input.response_builder.speak(text)
+
+        return handler_input.response_builder.response
+
+
 class NaviSonicSongDetails(AbstractRequestHandler):
     """Handle NaviSonicSongDetails Intent
 
@@ -1292,6 +1438,13 @@ sb.add_request_handler(NaviSonicPlayFavouriteSongs())
 sb.add_request_handler(NaviSonicPlayMusicByGenre())
 sb.add_request_handler(NaviSonicPlayMusicRandom())
 sb.add_request_handler(NaviSonicRandomiseQueue())
+sb.add_request_handler(NaviSonicShuffleOn())
+sb.add_request_handler(NaviSonicShuffleOff())
+sb.add_request_handler(NaviSonicLoopQueueOn())
+sb.add_request_handler(NaviSonicLoopQueueOff())
+sb.add_request_handler(NaviSonicLoopTrackOn())
+sb.add_request_handler(NaviSonicLoopTrackOff())
+sb.add_request_handler(LoopOffPlaybackHandler())
 sb.add_request_handler(NaviSonicSongDetails())
 sb.add_request_handler(NaviSonicStarSong())
 sb.add_request_handler(NaviSonicUnstarSong())
