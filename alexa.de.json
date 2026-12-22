@@ -1,0 +1,211 @@
+{
+    "interactionModel": {
+        "languageModel": {
+            "invocationName": "unsere toni",
+            "intents": [
+                {
+                    "name": "AMAZON.CancelIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.HelpIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.StopIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.NavigateHomeIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.FallbackIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.PauseIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.ResumeIntent",
+                    "samples": []
+                },
+                {
+                    "name": "NaviSonicPlayMusicByArtist",
+                    "slots": [
+                        {
+                            "name": "artist",
+                            "type": "AMAZON.Artist"
+                        }
+                    ],
+                    "samples": [
+                        "Spiele Songs von {artist}",
+                        "Spiele Musik von {artist}"
+                    ]
+                },
+                {
+                    "name": "AMAZON.NextIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.PreviousIntent",
+                    "samples": []
+                },
+                {
+                    "name": "NaviSonicPlayAlbumByArtist",
+                    "slots": [
+                        {
+                            "name": "album",
+                            "type": "AMAZON.MusicAlbum"
+                        },
+                        {
+                            "name": "artist",
+                            "type": "AMAZON.Artist"
+                        }
+                    ],
+                    "samples": [
+                        "Spiele das Album {album}",
+                        "Spiele das Album {album} von {artist}"
+                    ]
+                },
+                {
+                    "name": "NaviSonicPlayPlaylist",
+                    "slots": [
+                        {
+                            "name": "playlist",
+                            "type": "playlist_names"
+                        }
+                    ],
+                    "samples": [
+                        "Spiele Playlist {playlist}",
+                        "Spiele Playliste {playlist}",
+                        "Starte die Playliste {playlist}",
+                        "Spiele die Playliste {playlist}",
+                        "Starte die Playlist {playlist}",
+                        "Spiele die Playlist {playlist}",
+                        "Spiele die {playlist} Playlist",
+                        "Starte die {playlist} Playlist"
+                    ]
+                },
+                {
+                    "name": "NaviSonicSongDetails",
+                    "slots": [],
+                    "samples": [
+                        "Was wird gespielt",
+                        "Wer singt das",
+                        "Auf welchem Album ist dieses Lied",
+                        "Auf welchem Album ist das",
+                        "Welches Album",
+                        "Welches Album ist dieses Lied",
+                        "Welcher Künstler ist das",
+                        "Welche Band ist das",
+                        "Wer singt dieses Lied",
+                        "Wer singt das",
+                        "Was ist das für ein Lied",
+                        "Was wird gespielt"
+                    ]
+                },
+                {
+                    "name": "NaviSonicStarSong",
+                    "slots": [],
+                    "samples": [
+                        "Füge dieses Lied zu meinen Favoriten hinzu",
+                        "Favorisiere dieses Lied",
+                        "Mag dieses Lied",
+                        "Füge dieses Lied zu meinen gemochten Liedern hinzu",
+                        "Sterne dieses Lied"
+                    ]
+                },
+                {
+                    "name": "NaviSonicUnstarSong",
+                    "slots": [],
+                    "samples": [
+                        "Entferne dieses Lied aus den Favoriten",
+                        "Ich mag dieses Lied nicht",
+                        "Nimm den Stern von diesem Lied weg",
+                        "Lösche dieses Lied aus meinen Favoriten",
+                        "Entferne den Stern von diesem Lied",
+                        "Unsterne dieses Lied"
+                    ]
+                },
+                {
+                    "name": "NaviSonicPlaySongByArtist",
+                    "slots": [
+                        {
+                            "name": "song",
+                            "type": "AMAZON.MusicRecording"
+                        },
+                        {
+                            "name": "artist",
+                            "type": "AMAZON.Artist"
+                        }
+                    ],
+                    "samples": [
+                        "Spiele das Lied {song} von der Band {artist}",
+                        "Spiele {song} von der Band {artist}",
+                        "Spiele {song} von {artist}",
+                        "Spiele das Lied {song} von dem Künstler {artist}"
+                    ]
+                },
+                {
+                    "name": "NaviSonicPlayFavouriteSongs",
+                    "slots": [],
+                    "samples": [
+                        "Spiele meine favorisierten Lieder",
+                        "Spiele Favoriten",
+                        "Spiele favorisierte Lieder",
+                        "Spiele meine gemochten Lieder",
+                        "Spiele meine Lieblingslieder"
+                    ]
+                },
+                {
+                    "name": "NaviSonicPlayMusicByGenre",
+                    "slots": [
+                        {
+                            "name": "genre",
+                            "type": "AMAZON.Genre"
+                        }
+                    ],
+                    "samples": [
+                        "Spiele {genre} Lieder",
+                        "Spiele {genre} Musik"
+                    ]
+                },
+                {
+                    "name": "NaviSonicPlayMusicRandom",
+                    "slots": [],
+                    "samples": [
+                        "Spiele eine Auswahl von Musik",
+                        "Spiele eine Mischung von Titeln",
+                        "Spiele eine Mischung von Liedern",
+                        "Spiele zufällige Musik",
+                        "Spiele zufällige Lieder"
+                    ]
+                },
+                {
+                    "name": "NaviSonicRandomiseQueue",
+                    "slots": [],
+                    "samples": [
+                        "Mische die Warteschlange",
+                        "Mische",
+                        "Mische die Playlist",
+                        "Mische die Wiedergabeliste"
+                    ]
+                }
+            ],
+            "types": [
+                {
+                    "name": "playlist_names",
+                    "values": [
+                        {
+                            "name": {
+                                "value": "dummy"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
