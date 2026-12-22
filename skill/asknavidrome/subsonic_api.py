@@ -130,6 +130,16 @@ class SubsonicConnection:
             return None
 
         elif len(playlist_id_list) == 0:
+            self.logger.debug(f'No playlist exactly matching the name {term} was found, trying a partial match')
+
+            # Fall back to a partial match to cope with names that were misheard
+            playlist_id_list = [item.get('id') for item in playlist_list if term.lower() in item.get('name').lower()]
+
+            if len(playlist_id_list) == 1:
+                self.logger.debug(f'Found playlist {playlist_id_list[0]}')
+
+                return playlist_id_list[0]
+
             self.logger.error(f'No playlist matching the name {term} was found!')
 
             return None
