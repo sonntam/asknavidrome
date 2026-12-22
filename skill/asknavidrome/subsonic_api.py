@@ -89,6 +89,19 @@ class SubsonicConnection:
 
         return None
 
+    def get_playlists(self) -> 'list[dict]':
+        """Get the playlists from the media server
+
+        :return: A list of dictionaries containing playlist information
+        :rtype: list[dict]
+        """
+
+        self.logger.debug('In function get_playlists()')
+
+        playlist_dict = self.conn.getPlaylists()
+
+        return playlist_dict['playlists'].get('playlist', [])
+
     def search_playlist(self, term: str) -> Union[str, None]:
         """Search the media server for the given playlist
 
@@ -99,10 +112,10 @@ class SubsonicConnection:
 
         self.logger.debug('In function search_playlist()')
 
-        playlist_dict = self.conn.getPlaylists()
+        playlist_list = self.get_playlists()
 
         # Search the list of dictionaries for a playlist with a name that matches the search term
-        playlist_id_list = [item.get('id') for item in playlist_dict['playlists']['playlist'] if item.get('name').lower() == term.lower()]
+        playlist_id_list = [item.get('id') for item in playlist_list if item.get('name').lower() == term.lower()]
 
         if len(playlist_id_list) == 1:
             # We have matched the playlist return it

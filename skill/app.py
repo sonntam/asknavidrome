@@ -8,12 +8,15 @@ from multiprocessing.managers import BaseManager
 import os
 import random
 import sys
+import time
 
 from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_core.dispatch_components import AbstractRequestHandler, AbstractRequestInterceptor, AbstractResponseInterceptor
 from ask_sdk_core.utils import is_request_type, is_intent_name, get_slot_value_v2, get_intent_name, get_request_type
 from ask_sdk_core.handler_input import HandlerInput
 from ask_sdk_model import Response
+from ask_sdk_model.dialog import DynamicEntitiesDirective
+from ask_sdk_model.er.dynamic import Entity, EntityListItem, EntityValueAndSynonyms, UpdateBehavior
 from ask_sdk_core.dispatch_components import AbstractExceptionHandler
 from flask_ask_sdk.skill_adapter import SkillAdapter
 
@@ -1042,6 +1045,23 @@ class LocalizationInterceptor(AbstractRequestInterceptor):
         handler_input.attributes_manager.request_attributes['_'] = translation.gettext
 
 
+class PlaylistEntitiesInterceptor(AbstractRequestInterceptor):
+    """Intercept all requests
+
+    Adds a DynamicEntitiesDirective containing the playlist names from the
+    media server to the response so that Alexa can recognise the playlists
+    without having to maintain a hard coded list of names in the interaction
+    model.
+    """
+
+    def process(self, handler_input: HandlerInput):
+        # Dynamic entities are only valid in responses to session based requests
+        if handler_input.request_envelope.session is not None:
+            logger.debug('Adding the playlist names to the dynamic entities')
+
+            handler_input.response_builder.add_directive(build_playlist_entities_directive())
+
+
 class LoggingRequestInterceptor(AbstractRequestInterceptor):
     """Intercept all requests
 
@@ -1090,6 +1110,61 @@ def load_translation(locale: str):
     locale_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locales')
 
     return gettext.translation('asknavidrome', localedir=locale_dir, languages=languages, fallback=True)
+
+
+# Cache of playlists returned by the media server
+playlist_cache = {'timestamp': 0.0, 'playlists': []}
+
+# Time in seconds that cached playlist details remain valid
+PLAYLIST_CACHE_TTL = 300
+
+
+def get_cached_playlists() -> 'list[dict]':
+    """Get the playlists from the media server using a short lived cache
+
+    The playlist names are requested on every session based request so they
+    are cached briefly to avoid unnecessary calls to the media server.
+
+    :return: A list of dictionaries containing playlist information
+    :rtype: list[dict]
+    """
+
+    logger.debug('In get_cached_playlists()')
+
+    now = time.time()
+
+    if now - playlist_cache['timestamp'] > PLAYLIST_CACHE_TTL:
+        playlist_cache['playlists'] = connection.get_playlists()
+        playlist_cache['timestamp'] = now
+
+    return playlist_cache['playlists']
+
+
+def build_playlist_entities_directive() -> DynamicEntitiesDirective:
+    """Build a DynamicEntitiesDirective containing the playlist names
+
+    The playlist names are loaded from the media server at run time and pushed
+    to Alexa as dynamic entities so that the interaction model does not need
+    to be updated with hard coded playlist names.
+
+    :return: A DynamicEntitiesDirective populated with the playlist names
+    :rtype: DynamicEntitiesDirective
+    """
+
+    logger.debug('In build_playlist_entities_directive()')
+
+    playlists = get_cached_playlists()
+
+    if not playlists:
+        # There are no playlists, remove any previously supplied entities
+        return DynamicEntitiesDirective(update_behavior=UpdateBehavior.CLEAR)
+
+    entity_values = [Entity(id=playlist.get('id'), name=EntityValueAndSynonyms(value=playlist.get('name'))) for playlist in playlists]
+
+    return DynamicEntitiesDirective(
+        update_behavior=UpdateBehavior.REPLACE,
+        types=[EntityListItem(name='playlist_names', values=entity_values)]
+    )
 
 
 def sanitise_speech_value(value: str, conjunction: str = 'and') -> str:
@@ -1212,6 +1287,9 @@ sb.add_exception_handler(GeneralExceptionHandler())
 
 # Register Localisation Interceptor (translate user facing strings per request locale)
 sb.add_global_request_interceptor(LocalizationInterceptor())
+
+# Register Playlist Entities Interceptor (supply the playlist names from the media server)
+sb.add_global_request_interceptor(PlaylistEntitiesInterceptor())
 
 if navidrome_log_level >= 2:
     # Register Interceptors (log all requests)
