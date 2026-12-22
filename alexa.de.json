@@ -145,7 +145,10 @@
                         "Spiele das Lied {song} von der Band {artist}",
                         "Spiele {song} von der Band {artist}",
                         "Spiele {song} von {artist}",
-                        "Spiele das Lied {song} von dem Künstler {artist}"
+                        "Spiele das Lied {song} von dem Künstler {artist}",
+                        "Spiele das Lied {song}",
+                        "Spiele den Titel {song}",
+                        "Spiele {song}"
                     ]
                 },
                 {
