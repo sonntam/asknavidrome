@@ -88,7 +88,7 @@ Supported Intents
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
 | :class:`~app.NaviSonicPlayAlbumByArtist`  | Play a specific album by a specific artist | Play The Blue Album by The Beatles  |
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
-| :class:`~app.NaviSonicPlaySongByArtist`   | Play a specific song by a specific artist  | Play the song Help by The Beatles   |
+| :class:`~app.NaviSonicPlaySongByArtist`   | Play a song, optionally by an artist       | Play the song Help by The Beatles   |
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
 | :class:`~app.NaviSonicPlayPlaylist`       | Play a playlist                            | Play the playlist work music        |
 +-------------------------------------------+--------------------------------------------+-------------------------------------+
@@ -143,6 +143,7 @@ The following voice commands should be successful (thanks to Raul824)
 - Alexa ask Navisonic to star this song.
 - Alexa ask Navisonic to unstar this song.
 - Alexa ask Navisonic to play rock music
+- Alexa ask Navisonic to play the song Help
 - Alexa ask Navisonic to play playlist "Playlist Name"
 
 If you have any problems with these, you can open the skill manually with *Alexa, open Navisonic*. Similarly this can be done when a track is playing, for example
