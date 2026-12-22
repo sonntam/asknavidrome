@@ -6,7 +6,7 @@ from ask_sdk_model import Response
 from ask_sdk_model.ui import StandardCard
 from ask_sdk_model.interfaces.audioplayer import (
     PlayDirective, PlayBehavior, AudioItem, Stream, AudioItemMetadata,
-    StopDirective)
+    StopDirective, ClearQueueDirective, ClearBehavior)
 from ask_sdk_model.interfaces import display
 
 from .track import Track
@@ -34,7 +34,7 @@ def start_playback(mode: str, text: str, card_data: dict, track_details: Track, 
            - REPLACE_ALL: Immediately begin playback of the specified stream,
              and replace current and enqueued streams.
 
-    :param str mode: play | continue - Play immediately or enqueue a track
+    :param str mode: play | continue | replace_enqueued - Play immediately, enqueue a track or replace the queued tracks
     :param str text: Text which should be spoken before playback starts
     :param dict card_data: Data to display on a card
     :param Track track_details: A Track object containing details of the track to use
@@ -116,6 +116,27 @@ def start_playback(mode: str, text: str, card_data: dict, track_details: Track, 
         logger.debug(f'Track Previous ID: {track_details.previous_id}')
         logger.info(f'Enqueuing track: {track_details.title} by: {track_details.artist}')
 
+    elif mode == 'replace_enqueued':
+        # Replace the tracks that are queued up to play after the current track
+        logger.debug('In start_playback() - replace_enqueued mode')
+
+        handler_input.response_builder.add_directive(
+            PlayDirective(
+                play_behavior=PlayBehavior.REPLACE_ENQUEUED,
+                audio_item=AudioItem(
+                    stream=Stream(
+                        token=track_details.id,
+                        url=track_details.uri,
+                        # Offset is 0 to play the track from the beginning
+                        offset_in_milliseconds=0,
+                        expected_previous_token=None),
+                    metadata=metadata
+                )
+            )
+        ).set_should_end_session(True)
+
+        logger.info(f'Replacing the queued tracks with: {track_details.title} by: {track_details.artist}')
+
     return handler_input.response_builder.response
 
 
@@ -129,6 +150,22 @@ def stop(handler_input: HandlerInput) -> Response:
     logger.debug('In stop()')
 
     handler_input.response_builder.add_directive(StopDirective())
+
+    return handler_input.response_builder.response
+
+
+def clear_enqueued_tracks(handler_input: HandlerInput) -> Response:
+    """Discard the tracks that are queued up to play after the current track
+
+    :param HandlerInput handler_input: The Amazon Alexa HandlerInput object
+    :return: Amazon Alexa Response class
+    :rtype: Response
+    """
+
+    logger.debug('In clear_enqueued_tracks()')
+
+    handler_input.response_builder.add_directive(
+        ClearQueueDirective(clear_behavior=ClearBehavior.CLEAR_ENQUEUED))
 
     return handler_input.response_builder.response
 

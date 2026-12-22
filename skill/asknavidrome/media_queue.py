@@ -2,6 +2,7 @@ from collections import deque
 from copy import deepcopy
 import logging
 import random
+from typing import Union
 
 from .track import Track
 
@@ -48,6 +49,9 @@ class MediaQueue:
 
         self.loop_track: bool = False
         """Flag to indicate whether the current track repeats when it finishes"""
+
+        self.next_track_queued: bool = False
+        """Flag to indicate whether a track is already queued up to play after the current track"""
 
     def get_current_track(self) -> Track:
         """Method to return current_track attribute
@@ -231,6 +235,31 @@ class MediaQueue:
 
         return self.loop_track
 
+    def set_next_track_queued(self, queued: bool) -> None:
+        """Set whether a track is already queued up to play after the current track
+
+        :param queued: True when a track has been queued up on the device, False when the queued tracks have been discarded or started playing
+        :type queued: bool
+        :return: None
+        """
+
+        self.logger.debug(f'In set_next_track_queued() - queued: {queued}')
+
+        self.next_track_queued = queued
+
+    def get_next_track_queued(self) -> bool:
+        """Method to return the next_track_queued attribute
+
+        Added to allow access to the next_track_queued attribute while using BaseManager
+        for multi threading, as BaseManager does not allow access to class
+        attributes / properties
+
+        :return: True when a track is already queued up to play after the current track
+        :rtype: bool
+        """
+
+        return self.next_track_queued
+
     def get_next_track(self) -> Track:
         """Get the next track
 
@@ -244,6 +273,9 @@ class MediaQueue:
         """
 
         self.logger.debug('In get_next_track()')
+
+        # The track that was queued up has started playing
+        self.next_track_queued = False
 
         if self.current_track.id == '' or self.current_track.id is None:
             # This is the first track
@@ -276,6 +308,9 @@ class MediaQueue:
 
         self.logger.debug('In get_previous_track()')
 
+        # The queued tracks are discarded when the previous track is played
+        self.next_track_queued = False
+
         # Return the current track to the queue
         self.queue.appendleft(self.current_track)
 
@@ -287,30 +322,46 @@ class MediaQueue:
 
         return self.current_track
 
-    def enqueue_next_track(self) -> Track:
-        """Get the next buffered track
+    def enqueue_next_track(self) -> Union[Track, None]:
+        """Get the next track to queue up for playback
 
-        Get the next track from the buffer without updating the current track
-        attribute.  This allows Amazon to send the PlaybackNearlyFinished
-        request early to queue the next track while maintaining the playlist.
-        When looping of the queue is enabled and the queue has been played to
-        the end, the track that started the queue is returned again.
+        Get the next track without updating the current track attribute.  This
+        allows Amazon to send the PlaybackNearlyFinished request early to queue
+        the next track while maintaining the playlist.  The track is remembered
+        as queued up so that it is never queued twice.
 
-        :return: The next track to be played
-        :rtype: Track
+        When looping of the current track is enabled the current track is
+        returned again.  When looping of the queue is enabled and the queue has
+        been played to the end, the track that started the queue is returned
+        again.
+
+        :return: The next track to be played, or None when there is nothing to queue up
+        :rtype: Track | None
         """
 
         self.logger.debug('In enqueue_next_track()')
 
-        if not self.buffer and self.loop_queue:
+        if self.next_track_queued:
+            # A track is already queued up to play after the current track
+            return None
+
+        if self.loop_track and self.current_track.id:
+            # Queue the current track again so that it repeats
+            next_track = deepcopy(self.current_track)
+        elif self.buffer:
+            next_track = self.buffer.popleft()
+        elif self.loop_queue and (self.history or self.current_track.id):
             # The queue has been played to the end, the next pass through the
             # queue starts with the track that was played first
             next_track = deepcopy(self.history[0] if self.history else self.current_track)
         else:
-            next_track = self.buffer.popleft()
+            # There is nothing left to queue up
+            return None
 
         # The track will be queued to play after the track that is playing now
         next_track.previous_id = self.current_track.id
+
+        self.next_track_queued = True
 
         return next_track
 
@@ -341,6 +392,7 @@ class MediaQueue:
         self.queue.clear()
         self.history.clear()
         self.buffer.clear()
+        self.next_track_queued = False
 
     def get_queue_count(self) -> int:
         """Get the number of tracks in the queue

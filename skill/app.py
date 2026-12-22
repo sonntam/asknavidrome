@@ -858,6 +858,19 @@ class NaviSonicLoopTrackOn(AbstractRequestHandler):
 
         play_queue.set_loop_track(True)
 
+        # The next track may already be queued up, replace the queued tracks
+        # with the current track so that it repeats when it finishes
+        play_queue.sync()
+        play_queue.set_next_track_queued(False)
+
+        current_track = play_queue.get_current_track()
+
+        if current_track.id:
+            controller.start_playback('replace_enqueued', None, None, current_track, handler_input)
+            play_queue.set_next_track_queued(True)
+        else:
+            controller.clear_enqueued_tracks(handler_input)
+
         text = build_speech(handler_input, 'This track will repeat')
         handler_input.response_builder.speak(text)
 
@@ -877,6 +890,17 @@ class NaviSonicLoopTrackOff(AbstractRequestHandler):
         logger.debug('In NaviSonicLoopTrackOff Handler')
 
         play_queue.set_loop_track(False)
+
+        # The current track may already be queued up again to repeat, replace
+        # the queued tracks with the next track of the queue
+        play_queue.sync()
+        play_queue.set_next_track_queued(False)
+
+        if play_queue.get_queue_count() > 0:
+            track_details = play_queue.enqueue_next_track()
+            controller.start_playback('replace_enqueued', None, None, track_details, handler_input)
+        else:
+            controller.clear_enqueued_tracks(handler_input)
 
         text = build_speech(handler_input, 'This track will not repeat')
         handler_input.response_builder.speak(text)
@@ -1023,16 +1047,15 @@ class PlaybackNearlyFinishedHandler(AbstractRequestHandler):
 
     def handle(self, handler_input: HandlerInput) -> Response:
         logger.debug('In PlaybackNearlyFinishedHandler')
+        logger.info('Queuing next track...')
 
-        if play_queue.get_loop_track():
-            # The current track plays again when it finishes so there is no
-            # next track to queue up
-            logger.info('Repeating the current track, there is nothing to queue')
+        track_details = play_queue.enqueue_next_track()
+
+        if track_details is None:
+            # A track is already queued up or there is nothing left to play
+            logger.info('There is nothing to queue')
 
             return handler_input.response_builder.response
-
-        logger.info('Queuing next track...')
-        track_details = play_queue.enqueue_next_track()
 
         return controller.start_playback('continue', None, None, track_details, handler_input)
 
@@ -1055,15 +1078,13 @@ class PlaybackFinishedHandler(AbstractRequestHandler):
         current_track = play_queue.get_current_track()
         connection.scrobble(current_track.id, timestamp_ms)
 
-        if play_queue.get_loop_track():
-            # Play the current track again from the beginning
-            logger.info('Repeating the current track')
-            play_queue.set_current_track_offset(0)
-            current_track.offset = 0
-
-            return controller.start_playback('play', None, None, current_track, handler_input)
-
-        play_queue.get_next_track()
+        # When the current track repeats it has already been queued up again,
+        # so the position in the queue must not change
+        if not play_queue.get_loop_track():
+            play_queue.get_next_track()
+        else:
+            # The repeated track has started playing
+            play_queue.set_next_track_queued(False)
 
         return handler_input.response_builder.response
 
@@ -1082,6 +1103,9 @@ class PausePlaybackHandler(AbstractRequestHandler):
     def handle(self, handler_input: HandlerInput) -> Response:
         logger.debug('In PausePlaybackHandler')
         play_queue.sync()
+
+        # Playback is stopped and any queued tracks are discarded when it starts again
+        play_queue.set_next_track_queued(False)
 
         return controller.stop(handler_input)
 
