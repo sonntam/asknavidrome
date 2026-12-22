@@ -186,6 +186,93 @@
                         "shuffle",
                         "shuffle the queue"
                     ]
+                },
+                {
+                    "name": "NaviSonicShuffleOn",
+                    "slots": [],
+                    "samples": [
+                        "turn on shuffle",
+                        "turn on shuffling",
+                        "shuffle on",
+                        "enable shuffle",
+                        "start shuffling",
+                        "play in random order",
+                        "play the tracks in random order",
+                        "randomise the play order",
+                        "randomize the play order"
+                    ]
+                },
+                {
+                    "name": "NaviSonicShuffleOff",
+                    "slots": [],
+                    "samples": [
+                        "turn off shuffle",
+                        "turn off shuffling",
+                        "shuffle off",
+                        "disable shuffle",
+                        "stop shuffling",
+                        "play in order",
+                        "play the tracks in order",
+                        "play sequentially"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopQueueOn",
+                    "slots": [],
+                    "samples": [
+                        "turn on repeat",
+                        "turn on looping",
+                        "loop the queue",
+                        "repeat the queue",
+                        "loop all tracks",
+                        "repeat all tracks",
+                        "repeat all",
+                        "loop the playlist",
+                        "repeat the playlist"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopQueueOff",
+                    "slots": [],
+                    "samples": [
+                        "turn off repeat",
+                        "turn off looping",
+                        "stop repeating the queue",
+                        "stop looping the queue",
+                        "turn off repeat all",
+                        "stop repeating all tracks",
+                        "don't repeat the queue",
+                        "don't loop the queue"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopTrackOn",
+                    "slots": [],
+                    "samples": [
+                        "repeat this track",
+                        "repeat this song",
+                        "loop this track",
+                        "loop this song",
+                        "keep playing this track",
+                        "keep playing this song",
+                        "repeat the current track",
+                        "repeat the current song",
+                        "play this song over and over",
+                        "repeat one"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopTrackOff",
+                    "slots": [],
+                    "samples": [
+                        "stop repeating this track",
+                        "stop repeating this song",
+                        "stop looping this track",
+                        "stop looping this song",
+                        "don't repeat this track",
+                        "don't repeat this song",
+                        "stop playing this song over and over"
+                    ]
                 }
             ],
             "types": [

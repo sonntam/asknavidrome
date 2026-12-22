@@ -192,6 +192,87 @@
                         "Mische die Playlist",
                         "Mische die Wiedergabeliste"
                     ]
+                },
+                {
+                    "name": "NaviSonicShuffleOn",
+                    "slots": [],
+                    "samples": [
+                        "Schalte Zufallswiedergabe ein",
+                        "Schalte die Zufallswiedergabe ein",
+                        "Zufallswiedergabe einschalten",
+                        "Zufällige Wiedergabe einschalten",
+                        "Zufallswiedergabe an",
+                        "Aktiviere die Zufallswiedergabe",
+                        "Spiele in zufälliger Reihenfolge",
+                        "Spiele die Titel in zufälliger Reihenfolge"
+                    ]
+                },
+                {
+                    "name": "NaviSonicShuffleOff",
+                    "slots": [],
+                    "samples": [
+                        "Schalte Zufallswiedergabe aus",
+                        "Schalte die Zufallswiedergabe aus",
+                        "Zufallswiedergabe ausschalten",
+                        "Zufällige Wiedergabe ausschalten",
+                        "Zufallswiedergabe aus",
+                        "Deaktiviere die Zufallswiedergabe",
+                        "Spiele in Reihenfolge",
+                        "Spiele die Titel der Reihe nach"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopQueueOn",
+                    "slots": [],
+                    "samples": [
+                        "Schalte die Wiederholung ein",
+                        "Wiederholung einschalten",
+                        "Wiederhole die Warteschlange",
+                        "Wiederhole die Wiedergabeliste",
+                        "Wiederhole alle Titel",
+                        "Schleife die Warteschlange",
+                        "Schalte die Schleife ein",
+                        "Endlosschleife einschalten"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopQueueOff",
+                    "slots": [],
+                    "samples": [
+                        "Schalte die Wiederholung aus",
+                        "Wiederholung ausschalten",
+                        "Schalte die Schleife aus",
+                        "Schleife ausschalten",
+                        "Wiederhole die Warteschlange nicht mehr",
+                        "Wiederhole die Wiedergabeliste nicht mehr",
+                        "Hör auf die Warteschlange zu wiederholen"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopTrackOn",
+                    "slots": [],
+                    "samples": [
+                        "Wiederhole dieses Lied",
+                        "Wiederhole diesen Titel",
+                        "Wiederhole das Lied",
+                        "Wiederhole den Titel",
+                        "Wiederhole den aktuellen Titel",
+                        "Wiederhole das aktuelle Lied",
+                        "Spiel dieses Lied immer wieder",
+                        "Dieses Lied immer wieder abspielen"
+                    ]
+                },
+                {
+                    "name": "NaviSonicLoopTrackOff",
+                    "slots": [],
+                    "samples": [
+                        "Wiederhole dieses Lied nicht mehr",
+                        "Wiederhole diesen Titel nicht mehr",
+                        "Hör auf dieses Lied zu wiederholen",
+                        "Hör auf den Titel zu wiederholen",
+                        "Spiel dieses Lied nicht immer wieder",
+                        "Dieses Lied nicht mehr wiederholen"
+                    ]
                 }
             ],
             "types": [
