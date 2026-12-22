@@ -132,6 +132,8 @@ The playing mode handlers also accept the playback related built-in intents
 ``AMAZON.LoopOffIntent`` and ``AMAZON.RepeatIntent``).  Alexa sends these to the
 skill without the invocation name while audio is playing, for example *Alexa,
 shuffle on*.  ``AMAZON.LoopOffIntent`` turns off every kind of looping.
+Repeating a single track is switched off automatically when a new playlist,
+album, artist or genre starts playing.
 
 Due to the way that Alexa skills operate there are some limitations.  Full music Alexa skills require a catalog of content to be provided and this defeats
 the purpose of being able to search and stream from your own server directly.  Because of this a custom skill type is used along with the AudioPlayer interface,
