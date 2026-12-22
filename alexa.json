@@ -191,7 +191,13 @@
             "types": [
                 {
                     "name": "playlist_names",
-                    "values": []
+                    "values": [
+                        {
+                            "name": {
+                                "value": "my playlist"
+                            }
+                        }
+                    ]
                 }
             ]
         }

@@ -190,7 +190,9 @@ Creating the AskNavidrome Alexa Skill
    The names of your playlists are loaded directly from your Navidrome server when the skill is used and are
    supplied to Alexa as `dynamic entities <https://developer.amazon.com/docs/custom-skills/improve-recognition-of-words-and-phrase-in-your-skill.html>`_,
    so there is no need to add them to the *playlist_names* slot type by hand.  The skill keeps the list of
-   names up to date automatically and you can simply ask it to play a playlist by name.
+   names up to date automatically and you can simply ask it to play a playlist by name.  The slot type keeps
+   a single generic placeholder entry because the Alexa build rejects custom slot types without any values,
+   this placeholder is replaced by the real playlist names when the skill runs.
 
 #. Enable the Audio Player interface
 
