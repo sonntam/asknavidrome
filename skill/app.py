@@ -456,8 +456,8 @@ class NaviSonicPlayAlbumByArtist(AbstractRequestHandler):
 class NaviSonicPlaySongByArtist(AbstractRequestHandler):
     """Handle the NaviSonicPlaySongByArtist intent
 
-    Play the given song by the given artist if it exists in the
-    collection.
+    Play the given song by the given artist if it exists in the collection.
+    When the artist is omitted the best matching song is played.
     """
 
     def can_handle(self, handler_input: HandlerInput) -> bool:
@@ -470,43 +470,85 @@ class NaviSonicPlaySongByArtist(AbstractRequestHandler):
         artist = get_slot_value_v2(handler_input, 'artist')
         song = get_slot_value_v2(handler_input, 'song')
 
-        logger.debug(f'Searching for the song {song.value} by {artist.value}')
+        if artist is not None and song is not None:
+            # Play song by artist method
+            logger.debug(f'Searching for the song {song.value} by {artist.value}')
 
-        # Search for the artist
-        artist_lookup = connection.search_artist(artist.value)
+            # Search for the artist
+            artist_lookup = connection.search_artist(artist.value)
 
-        if artist_lookup is None:
-            text = build_speech(handler_input, "I couldn't find the artist {artist} in the collection.", artist=artist.value)
-            handler_input.response_builder.speak(text).ask(text)
-
-            return handler_input.response_builder.response
-
-        else:
-            artist_id = artist_lookup[0].get('id')
-
-            # Search for song
-            song_list = connection.search_song(song.value)
-
-            # Search for song by given artist.
-            song_dets = [item.get('id') for item in song_list if item.get('artistId') == artist_id]
-
-            if not song_dets:
-                text = build_speech(handler_input, "I couldn't find a song called {song} by {artist} in the collection.", song=song.value, artist=artist.value)
+            if artist_lookup is None:
+                text = build_speech(handler_input, "I couldn't find the artist {artist} in the collection.", artist=artist.value)
                 handler_input.response_builder.speak(text).ask(text)
 
                 return handler_input.response_builder.response
 
-            play_queue.clear()
-            controller.enqueue_songs(connection, play_queue, song_dets)
+            else:
+                artist_id = artist_lookup[0].get('id')
 
-            speech = build_speech(handler_input, 'Playing {song} by {artist}', song=song.value, artist=artist.value)
-            logger.info(speech)
-            card = {'title': 'AskNavidrome',
-                    'text': speech
-                    }
-            track_details = play_queue.get_next_track()
+                # Search for song
+                song_list = connection.search_song(song.value)
 
-            return controller.start_playback('play', speech, card, track_details, handler_input)
+                # Search for song by given artist.
+                song_dets = []
+
+                if song_list:
+                    song_dets = [item.get('id') for item in song_list if item.get('artistId') == artist_id]
+
+                if not song_dets:
+                    text = build_speech(handler_input, "I couldn't find a song called {song} by {artist} in the collection.", song=song.value, artist=artist.value)
+                    handler_input.response_builder.speak(text).ask(text)
+
+                    return handler_input.response_builder.response
+
+                play_queue.clear()
+                controller.enqueue_songs(connection, play_queue, song_dets)
+
+                speech = build_speech(handler_input, 'Playing {song} by {artist}', song=song.value, artist=artist.value)
+                logger.info(speech)
+                card = {'title': 'AskNavidrome',
+                        'text': speech
+                        }
+                track_details = play_queue.get_next_track()
+
+                return controller.start_playback('play', speech, card, track_details, handler_input)
+
+        elif artist is None and song:
+            # Play a single song method
+            logger.debug(f'Searching for the song {song.value}')
+
+            result = connection.search_song(song.value)
+
+            if result is None:
+                text = build_speech(handler_input, "I couldn't find a song called {song} in the collection.", song=song.value)
+                handler_input.response_builder.speak(text).ask(text)
+
+                return handler_input.response_builder.response
+
+            else:
+                # Play a single song, prefer an exact title match and fall back
+                # to the best search result when there is no exact match
+                exact_matches = [item for item in result if item.get('title').lower() == song.value.lower()]
+
+                if exact_matches:
+                    result = exact_matches[:1]
+                else:
+                    logger.debug(f'No exact match for the song {song.value}, using the best search result')
+                    result = result[:1]
+
+                song_dets = [item.get('id') for item in result]
+
+                play_queue.clear()
+                controller.enqueue_songs(connection, play_queue, song_dets)
+
+                speech = build_speech(handler_input, 'Playing {song} by {artist}', song=song.value, artist=result[0].get('artist'))
+                logger.info(speech)
+                card = {'title': 'AskNavidrome',
+                        'text': speech
+                        }
+                track_details = play_queue.get_next_track()
+
+                return controller.start_playback('play', speech, card, track_details, handler_input)
 
 
 class NaviSonicPlayPlaylist(AbstractRequestHandler):
