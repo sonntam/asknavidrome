@@ -385,6 +385,8 @@ class MediaQueue:
     def clear(self) -> None:
         """Clear queue, history and buffer deques
 
+        The playing modes keep their state.
+
         :return: None
         """
 

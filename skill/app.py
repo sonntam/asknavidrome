@@ -1476,7 +1476,8 @@ def start_new_queue() -> None:
 
     The current queue is cleared and single track repeating is switched off,
     so that a repeated track does not carry over when a new playlist, album,
-    artist or genre starts playing.
+    artist or genre starts playing.  Randomised play order and repeating of
+    the queue keep their state and carry over to the new selection.
 
     :return: None
     """
