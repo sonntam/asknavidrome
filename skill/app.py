@@ -835,6 +835,14 @@ class PlaybackNearlyFinishedHandler(AbstractRequestHandler):
 
     def handle(self, handler_input: HandlerInput) -> Response:
         logger.debug('In PlaybackNearlyFinishedHandler')
+
+        if play_queue.get_loop_track():
+            # The current track plays again when it finishes so there is no
+            # next track to queue up
+            logger.info('Repeating the current track, there is nothing to queue')
+
+            return handler_input.response_builder.response
+
         logger.info('Queuing next track...')
         track_details = play_queue.enqueue_next_track()
 
@@ -858,6 +866,15 @@ class PlaybackFinishedHandler(AbstractRequestHandler):
         timestamp_ms = datetime.now().timestamp()
         current_track = play_queue.get_current_track()
         connection.scrobble(current_track.id, timestamp_ms)
+
+        if play_queue.get_loop_track():
+            # Play the current track again from the beginning
+            logger.info('Repeating the current track')
+            play_queue.set_current_track_offset(0)
+            current_track.offset = 0
+
+            return controller.start_playback('play', None, None, current_track, handler_input)
+
         play_queue.get_next_track()
 
         return handler_input.response_builder.response
