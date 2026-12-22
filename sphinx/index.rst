@@ -187,19 +187,10 @@ Creating the AskNavidrome Alexa Skill
 
 #. Configure playlists
 
-   To be able to play your playlists you must add the name of each playlist to the *playlist_names* slot type.  
-   You will need to maintain the list and add additional playlist names as you create them to allow them to
-   be played via the AskNavisonic skill.
-
-   .. image:: resources/create_skill_4.png
-      :width: 800
-      :align: center
-      :alt: Skill Creation Step 4
-
-   - Click *Slot Types*.
-   - Click *playlist_names*.
-   - Add and remove names as required.
-   - Click the *Save Model* button when you are done.
+   The names of your playlists are loaded directly from your Navidrome server when the skill is used and are
+   supplied to Alexa as `dynamic entities <https://developer.amazon.com/docs/custom-skills/improve-recognition-of-words-and-phrase-in-your-skill.html>`_,
+   so there is no need to add them to the *playlist_names* slot type by hand.  The skill keeps the list of
+   names up to date automatically and you can simply ask it to play a playlist by name.
 
 #. Enable the Audio Player interface
 
