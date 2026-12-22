@@ -327,7 +327,7 @@ class NaviSonicPlayMusicByArtist(AbstractRequestHandler):
 
             # Build a list of songs to play
             song_id_list = connection.build_song_list_from_albums(artist_album_lookup, min_song_count)
-            play_queue.clear()
+            start_new_queue()
 
             controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
             backgroundProcess = Process(target=queue_worker_thread, args=(connection, play_queue, song_id_list[2:]))  # Create a thread to enqueue the remaining tracks
@@ -396,7 +396,7 @@ class NaviSonicPlayAlbumByArtist(AbstractRequestHandler):
 
                 # At this point we have found an album that matches
                 song_id_list = connection.build_song_list_from_albums(result, -1)
-                play_queue.clear()
+                start_new_queue()
 
                 # Work around the Amazon / Alexa 8 second timeout.
                 controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
@@ -436,7 +436,7 @@ class NaviSonicPlayAlbumByArtist(AbstractRequestHandler):
                     result = result[:1]
 
                 song_id_list = connection.build_song_list_from_albums(result, -1)
-                play_queue.clear()
+                start_new_queue()
 
                 # Work around the Amazon / Alexa 8 second timeout.
                 controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
@@ -584,7 +584,7 @@ class NaviSonicPlayPlaylist(AbstractRequestHandler):
 
         else:
             song_id_list = connection.build_song_list_from_playlist(playlist_id)
-            play_queue.clear()
+            start_new_queue()
 
             # Work around the Amazon / Alexa 8 second timeout.
             controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
@@ -633,7 +633,7 @@ class NaviSonicPlayMusicByGenre(AbstractRequestHandler):
 
         else:
             random.shuffle(song_id_list)
-            play_queue.clear()
+            start_new_queue()
 
             # Work around the Amazon / Alexa 8 second timeout.
             controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
@@ -679,7 +679,7 @@ class NaviSonicPlayMusicRandom(AbstractRequestHandler):
 
         else:
             random.shuffle(song_id_list)
-            play_queue.clear()
+            start_new_queue()
 
             # Work around the Amazon / Alexa 8 second timeout.
             controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
@@ -725,7 +725,7 @@ class NaviSonicPlayFavouriteSongs(AbstractRequestHandler):
 
         else:
             random.shuffle(song_id_list)
-            play_queue.clear()
+            start_new_queue()
 
             # Work around the Amazon / Alexa 8 second timeout.
             controller.enqueue_songs(connection, play_queue, [song_id_list[0], song_id_list[1]])  # When generating the playlist return the first two tracks.
@@ -1469,6 +1469,22 @@ def build_speech(handler_input: HandlerInput, message: str, **values) -> str:
     safe_values = {name: sanitise_speech_value(str(value), conjunction) for name, value in values.items()}
 
     return _(message).format(**safe_values)
+
+
+def start_new_queue() -> None:
+    """Prepare the play queue for a new selection of music
+
+    The current queue is cleared and single track repeating is switched off,
+    so that a repeated track does not carry over when a new playlist, album,
+    artist or genre starts playing.
+
+    :return: None
+    """
+
+    logger.debug('In start_new_queue()')
+
+    play_queue.clear()
+    play_queue.set_loop_track(False)
 
 
 def queue_worker_thread(connection: object, play_queue: object, song_id_list: list) -> None:
