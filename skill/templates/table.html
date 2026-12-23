@@ -4,6 +4,7 @@
   <table id="data" class="table table-striped">
     <thead>
       <tr>
+        <th>Order</th>
         <th>ID</th>
         <th>Artist</th>
         <th>Title</th>
@@ -18,6 +19,7 @@
     <tbody>
       {% for track in tracks %}
         <tr>
+          <td>{{ loop.index }}</td>
           <td>{{ track.id }}</td>
           <td>{{ track.artist }}</td>
           <td>{{ track.title }}</td>
@@ -36,7 +38,7 @@
 {% block scripts %}
   <script>
     $(document).ready(function () {
-      $('#data').DataTable();
+      $('#data').DataTable({ order: [[0, 'asc']] });
     });
   </script>
 {% endblock %}
