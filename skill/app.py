@@ -311,6 +311,7 @@ class NaviSonicPlayMusicByArtist(AbstractRequestHandler):
 
         # Get the requested artist
         artist = get_slot_value_v2(handler_input, 'artist')
+        log_requested_media(artist=artist)
 
         # Search for an artist
         artist_lookup = connection.search_artist(artist.value)
@@ -367,6 +368,7 @@ class NaviSonicPlayAlbumByArtist(AbstractRequestHandler):
         # Get variables from intent
         artist = get_slot_value_v2(handler_input, 'artist')
         album = get_slot_value_v2(handler_input, 'album')
+        log_requested_media(album=album, artist=artist)
 
         if artist is not None and album is not None:
             # Play album by artist method
@@ -469,6 +471,7 @@ class NaviSonicPlaySongByArtist(AbstractRequestHandler):
         # Get variables from intent
         artist = get_slot_value_v2(handler_input, 'artist')
         song = get_slot_value_v2(handler_input, 'song')
+        log_requested_media(song=song, artist=artist)
 
         if artist is not None and song is not None:
             # Play song by artist method
@@ -572,6 +575,7 @@ class NaviSonicPlayPlaylist(AbstractRequestHandler):
 
         # Get the requested playlist
         playlist = get_slot_value_v2(handler_input, 'playlist')
+        log_requested_media(playlist=playlist)
 
         # Search for a playlist
         playlist_id = connection.search_playlist(playlist.value)
@@ -622,6 +626,7 @@ class NaviSonicPlayMusicByGenre(AbstractRequestHandler):
 
         # Get the requested genre
         genre = get_slot_value_v2(handler_input, 'genre')
+        log_requested_media(genre=genre)
 
         song_id_list = connection.build_song_list_from_genre(genre.value, min_song_count)
 
@@ -1469,6 +1474,22 @@ def build_speech(handler_input: HandlerInput, message: str, **values) -> str:
     safe_values = {name: sanitise_speech_value(str(value), conjunction) for name, value in values.items()}
 
     return _(message).format(**safe_values)
+
+
+def log_requested_media(**slots) -> None:
+    """Log the media requested by the user
+
+    Writes a debug log line for each media slot that the user filled in so that
+    the request can be compared with the media that is discovered on the media
+    server.
+
+    :param slots: Named media slots such as song, album, artist, playlist or genre
+    :return: None
+    """
+
+    for name, slot in slots.items():
+        if slot is not None:
+            logger.debug(f'Requested {name}: {slot.value}')
 
 
 def start_new_queue() -> None:
