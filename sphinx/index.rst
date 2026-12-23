@@ -440,6 +440,10 @@ Troubleshooting and debugging Alexa skills can be a little frustrating, here are
      * Shows the tracks in the buffer.  Note that the buffer and queue differ as Amazon will request the next track to be queued before the track playing is
        finished.  The buffer can be thought of as the list of tracks still to be sent to Amazon, where as the queue is the list of tracks still to be played.
 
+   The pages are linked together in a navigation bar at the top and every page describes its contents below the title.  The tracks are listed in the order
+   they were or will be played and are numbered with their play order, so the queue and the buffer show the order the tracks will play in and the history
+   shows the order they were played in.
+
 #. Use the test page in the developer console
    The test page will show you the responses between Amazon and an simulated Echo device, this can help you uncover error messages that are normally hidden.
 
