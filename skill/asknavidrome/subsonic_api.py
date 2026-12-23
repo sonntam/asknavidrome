@@ -115,30 +115,30 @@ class SubsonicConnection:
         playlist_list = self.get_playlists()
 
         # Search the list of dictionaries for a playlist with a name that matches the search term
-        playlist_id_list = [item.get('id') for item in playlist_list if item.get('name').lower() == term.lower()]
+        playlist_matches = [item for item in playlist_list if item.get('name').lower() == term.lower()]
 
-        if len(playlist_id_list) == 1:
+        if len(playlist_matches) == 1:
             # We have matched the playlist return it
-            self.logger.debug(f'Found playlist {playlist_id_list[0]}')
+            self.logger.debug(f'Discovered playlist: {playlist_matches[0].get("name")} (id: {playlist_matches[0].get("id")})')
 
-            return playlist_id_list[0]
+            return playlist_matches[0].get('id')
 
-        elif len(playlist_id_list) > 1:
+        elif len(playlist_matches) > 1:
             # More than one result was returned, this should not be possible
             self.logger.error(f'More than one playlist called {term} was found, multiple playlists with the same name are not supported')
 
             return None
 
-        elif len(playlist_id_list) == 0:
+        elif len(playlist_matches) == 0:
             self.logger.debug(f'No playlist exactly matching the name {term} was found, trying a partial match')
 
             # Fall back to a partial match to cope with names that were misheard
-            playlist_id_list = [item.get('id') for item in playlist_list if term.lower() in item.get('name').lower()]
+            playlist_matches = [item for item in playlist_list if term.lower() in item.get('name').lower()]
 
-            if len(playlist_id_list) == 1:
-                self.logger.debug(f'Found playlist {playlist_id_list[0]}')
+            if len(playlist_matches) == 1:
+                self.logger.debug(f'Discovered playlist: {playlist_matches[0].get("name")} (id: {playlist_matches[0].get("id")})')
 
-                return playlist_id_list[0]
+                return playlist_matches[0].get('id')
 
             self.logger.error(f'No playlist matching the name {term} was found!')
 
@@ -164,6 +164,9 @@ class SubsonicConnection:
 
             if result_count > 0:
                 # Results were found
+                for artist in result_dict['searchResult3']['artist']:
+                    self.logger.debug(f'Discovered artist: {artist.get("name")} (id: {artist.get("id")})')
+
                 return result_dict['searchResult3']['artist']
 
         # No results were found
@@ -189,6 +192,9 @@ class SubsonicConnection:
 
             if result_count > 0:
                 # Results were found
+                for album in result_dict['searchResult3']['album']:
+                    self.logger.debug(f'Discovered album: {album.get("name")} by: {album.get("artist")} (id: {album.get("id")})')
+
                 return result_dict['searchResult3']['album']
 
         # No results were found
@@ -214,6 +220,9 @@ class SubsonicConnection:
 
             if result_count > 0:
                 # Results were found
+                for song in result_dict['searchResult3']['song']:
+                    self.logger.debug(f'Discovered song: {song.get("title")} by: {song.get("artist")} (id: {song.get("id")})')
+
                 return result_dict['searchResult3']['song']
 
         # No results were found
@@ -234,6 +243,9 @@ class SubsonicConnection:
 
         # Shuffle the album list to keep generic requests fresh
         random.shuffle(album_list)
+
+        for album in album_list:
+            self.logger.debug(f'Discovered album: {album.get("name")} (id: {album.get("id")})')
 
         return album_list
 
@@ -278,6 +290,8 @@ class SubsonicConnection:
                 # Capture the song ID
                 song_id_list.append(song_detail.get('id'))
 
+        self.logger.debug(f'Discovered {len(song_id_list)} songs from {len(album_id_list)} albums')
+
         return song_id_list
 
     def build_song_list_from_playlist(self, id: str) -> list:
@@ -295,6 +309,8 @@ class SubsonicConnection:
 
         song_id_list = [song_detail.get('id') for song_detail in playlist_details.get('playlist').get('entry')]
 
+        self.logger.debug(f'Discovered {len(song_id_list)} songs on the playlist: {playlist_details.get("playlist").get("name")}')
+
         return song_id_list
 
     def build_song_list_from_favourites(self) -> Union[list, None]:
@@ -310,6 +326,8 @@ class SubsonicConnection:
 
         if len(favourite_songs) > 0:
             song_id_list = [song.get('id') for song in favourite_songs]
+
+            self.logger.debug(f'Discovered {len(song_id_list)} favourite songs')
 
             return song_id_list
 
@@ -335,6 +353,8 @@ class SubsonicConnection:
         if len(songs_from_genre) > 0:
             song_id_list = [song.get('id') for song in songs_from_genre]
 
+            self.logger.debug(f'Discovered {len(song_id_list)} songs for the genre: {genre.title()}')
+
             return song_id_list
 
         else:
@@ -353,6 +373,8 @@ class SubsonicConnection:
 
         if len(random_songs) > 0:
             song_id_list = [song.get('id') for song in random_songs]
+
+            self.logger.debug(f'Discovered {len(song_id_list)} random songs')
 
             return song_id_list
 

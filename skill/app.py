@@ -1381,6 +1381,9 @@ def get_cached_playlists() -> 'list[dict]':
         playlist_cache['playlists'] = connection.get_playlists()
         playlist_cache['timestamp'] = now
 
+        playlist_names = [playlist.get('name') for playlist in playlist_cache['playlists']]
+        logger.debug(f'Discovered playlists: {playlist_names}')
+
     return playlist_cache['playlists']
 
 
