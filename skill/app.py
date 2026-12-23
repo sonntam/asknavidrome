@@ -1600,7 +1600,7 @@ if navidrome_log_level == 3:
 
         current_track = play_queue.get_current_track()
 
-        return render_template('table.html', title='AskNavidrome - Queued Tracks',
+        return render_template('table.html', title='AskNavidrome - Queued Tracks', page='queue',
                                tracks=play_queue.get_current_queue(), current=current_track)
 
     @app.route('/history')
@@ -1612,7 +1612,7 @@ if navidrome_log_level == 3:
 
         current_track = play_queue.get_current_track()
 
-        return render_template('table.html', title='AskNavidrome - Track History',
+        return render_template('table.html', title='AskNavidrome - Track History', page='history',
                                tracks=play_queue.get_history(), current=current_track)
 
     @app.route('/buffer')
@@ -1624,7 +1624,7 @@ if navidrome_log_level == 3:
 
         current_track = play_queue.get_current_track()
 
-        return render_template('table.html', title='AskNavidrome - Buffered Tracks',
+        return render_template('table.html', title='AskNavidrome - Buffered Tracks', page='buffer',
                                tracks=play_queue.get_buffer(), current=current_track)
 
 
