@@ -471,6 +471,17 @@ You can enable the following debug options by setting the NAVI_DEBUG environment
 * 3 = All features of level 2 and the web ui.  Note the UI
   will be **publicly** available while this is enabled.
 
+When debug logging is enabled the web service logs the media requested by the
+user and the media discovered on the media server with every request.  This
+shows what Alexa understood and what the skill found on the media server, for
+example:
+
+   .. code-block:: bash
+
+      2026-12-22 20:00:00,100 - root - DEBUG - Requested song: Money
+      2026-12-22 20:00:00,101 - root - DEBUG - Requested artist: Pink Floyd
+      2026-12-22 20:00:00,300 - root - DEBUG - Discovered song: Money by: Pink Floyd (id: 42)
+
 Known Issues
 ************
 
